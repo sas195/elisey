@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Космо-Русский" />
+  <meta name="theme-color" content="#090e24" />
+  <title>Космо-Русский с Елисеем • 4 класс (Канакина, Горецкий)</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    .hidden, [hidden], input[type="file"] { display: none !important; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, #1c275e 0%, #090e24 62%, #050814 100%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; border: none; outline: none; transition: transform 0.12s ease, filter 0.15s ease; }
+    button:active { transform: scale(0.96); }
+    button:disabled { opacity: 0.55; pointer-events: none; }
+
+    /* ГЛАВНЫЙ НАТИВНЫЙ ЭКРАН 100dvh */
+    .app-shell {
+      display: flex; flex-direction: column;
+      width: 100%; max-width: 960px; height: 100dvh;
+      margin: 0 auto;
+    }
+
+    /* КОМПАКТНАЯ ШАПКА */
+    .app-header {
+      flex-shrink: 0;
+      background: rgba(8, 12, 30, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(99, 102, 241, 0.25);
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 10px 12px;
+      z-index: 30;
+    }
+    .header-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 13px; flex-shrink: 0;
+      background: linear-gradient(135deg, #22d3ee, #4f46e5);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 19px; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.45);
+    }
+    .brand-title { font-weight: 900; font-size: 14px; color: #fff; line-height: 1.2; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .rank-pill {
+      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(99, 102, 241, 0.24); border: 1px solid rgba(129, 140, 248, 0.35); color: #a5f3fc;
+    }
+    .brand-sub { font-size: 11px; color: #a5b4fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+    @media (min-width: 640px) {
+      .brand-title { font-size: 16px; }
+      .brand-sub { max-width: none; font-size: 12px; }
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .stat-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 10px; border-radius: 12px; font-size: 12px; font-weight: 900;
+    }
+    .stat-stars { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.38); color: #fcd34d; }
+    .stat-combo { background: rgba(249, 115, 22, 0.16); border: 1px solid rgba(251, 146, 60, 0.38); color: #fdba74; }
+    .btn-chip-voice {
+      padding: 6px 10px; border-radius: 12px; font-size: 12px; font-weight: 800;
+      background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.45); color: #a7f3d0;
+    }
+    .btn-chip-key {
+      padding: 6px 10px; border-radius: 12px; font-size: 12px; font-weight: 800;
+      background: rgba(99, 102, 241, 0.22); border: 1px solid rgba(129, 140, 248, 0.45); color: #e0e7ff;
+    }
+
+    /* 4 КРУПНЫЕ МОБИЛЬНЫЕ ВКЛАДКИ (MIN 44PX) */
+    .nav-tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .nav-btn {
+      min-height: 44px; padding: 6px 4px; border-radius: 14px;
+      font-size: 11.5px; font-weight: 800; text-align: center;
+      background: rgba(30, 41, 59, 0.85); color: #cbd5e1;
+      border: 1px solid rgba(71, 85, 105, 0.55);
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      line-height: 1.15;
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #22d3ee, #6366f1);
+      color: #020617; border-color: transparent;
+      box-shadow: 0 4px 14px rgba(34, 211, 238, 0.28);
+    }
+    @media (min-width: 640px) { .nav-btn { font-size: 13.5px; gap: 6px; } }
+
+    /* ПОЛОСКА СКАЧИВАНИЯ НЕЙРОГОЛОСА */
+    .dl-bar-wrap { padding: 6px 12px 0 12px; flex-shrink: 0; }
+    .dl-bar {
+      background: rgba(6, 78, 59, 0.88); border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 12px; padding: 8px 12px; font-size: 12px; color: #a7f3d0;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .dl-track { width: 96px; height: 7px; background: #0f172a; border-radius: 99px; overflow: hidden; flex-shrink: 0; }
+    .dl-fill { height: 100%; background: #34d399; transition: width 0.2s; }
+
+    /* КОНТЕНТНАЯ ОБЛАСТЬ */
+    .app-body {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .tab-pane {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+    }
+    .tab-scroll {
+      flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 12px 12px calc(18px + env(safe-area-inset-bottom, 0px)) 12px;
+    }
+
+    /* ДОСКА ОРФОГРАММ ЦУПа */
+    .lesson-top { padding: 10px 12px 6px 12px; flex-shrink: 0; }
+    .board-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.92));
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      border-radius: 20px; padding: 12px 14px; text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .board-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-bottom: 4px;
+    }
+    .board-tag { font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: #67e8f9; }
+    .btn-mini-toggle {
+      font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 10px;
+      background: rgba(30, 41, 59, 0.9); color: #c7d2fe; border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+    .board-word {
+      font-size: 24px; font-weight: 900; color: #fff; padding: 4px 0; line-height: 1.3;
+      word-break: break-word;
+    }
+    @media (min-width: 640px) { .board-word { font-size: 36px; } }
+    .slot-q {
+      display: inline-block; padding: 1px 9px; margin: 0 3px; border-radius: 12px;
+      background: rgba(245, 158, 11, 0.24); border: 2px dashed #fcd34d; color: #fde68a;
+    }
+    .slot-ok {
+      display: inline-block; padding: 1px 9px; margin: 0 3px; border-radius: 12px;
+      background: rgba(16, 185, 129, 0.25); border: 2px solid #34d399; color: #6ee7b7;
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.35);
+    }
+    .board-rule { font-size: 12px; font-weight: 700; color: #c7d2fe; margin-top: 2px; }
+
+    /* СВОРАЧИВАЕМЫЙ ВЫБОР УПРАЖНЕНИЯ */
+    .ex-drawer {
+      margin-top: 9px; padding-top: 9px; border-top: 1px solid rgba(99, 102, 241, 0.22);
+      display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+    }
+    .inp-dark, .sel-dark {
+      background: #060a1c; border: 1px solid rgba(99, 102, 241, 0.4);
+      color: #fff; border-radius: 12px; padding: 8px 10px; font-size: 13px; font-weight: 700;
+      outline: none;
+    }
+    .inp-dark:focus, .sel-dark:focus { border-color: #22d3ee; }
+    .inp-num { width: 70px; text-align: center; }
+    .btn-primary-sm {
+      padding: 8px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 900;
+      background: #6366f1; color: #fff;
+    }
+
+    /* ПРОКРУЧИВАЕМЫЙ ЧАТ С ОБЛАЧКАМИ */
+    .chat-scroll {
+      flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 8px 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg-row { display: flex; width: 100%; }
+    .msg-row.user { justify-content: flex-end; }
+    .msg-row.bot { justify-content: flex-start; }
+    .bubble {
+      max-width: 88%; padding: 11px 14px; border-radius: 20px;
+      font-size: 14px; line-height: 1.45; word-wrap: break-word;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+    .bubble.user {
+      background: linear-gradient(135deg, #4f46e5, #0891b2);
+      color: #fff; font-weight: 700; border-bottom-right-radius: 5px;
+    }
+    .bubble.bot {
+      background: rgba(30, 41, 59, 0.96); border: 1px solid rgba(129, 140, 248, 0.3);
+      color: #f1f5f9; border-bottom-left-radius: 5px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .btn-replay {
+      width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+      background: rgba(16, 185, 129, 0.2); color: #6ee7b7; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ПРЕВЬЮ ПРИКРЕПЛЁННОГО ФОТО */
+    .photo-bar {
+      margin: 0 12px 6px 12px; padding: 8px 10px; border-radius: 16px;
+      background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(34, 211, 238, 0.45);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-shrink: 0;
+    }
+    .photo-bar-left { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; color: #a5f3fc; }
+    .photo-thumb { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; }
+    .btn-danger-xs { padding: 6px 10px; border-radius: 10px; background: rgba(244, 63, 94, 0.2); color: #fda4af; font-size: 12px; font-weight: 800; }
+
+    /* ЗАКРЕПЛЁННАЯ СНИЗУ МОБИЛЬНАЯ ПАНЕЛЬ С КРУПНЫМ МИКРОФОНОМ 52x52PX */
+    .dock-bar {
+      flex-shrink: 0;
+      background: rgba(11, 16, 38, 0.96);
+      border-top: 1px solid rgba(99, 102, 241, 0.3);
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .btn-cam {
+      width: 46px; height: 46px; border-radius: 15px; flex-shrink: 0;
+      background: #1e293b; border: 1px solid rgba(100, 116, 139, 0.5);
+      color: #67e8f9; font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .btn-mic {
+      width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff; font-size: 22px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.5);
+    }
+    .btn-mic.listening {
+      background: #f43f5e;
+      animation: micPulse 1.3s infinite;
+    }
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
+      70% { box-shadow: 0 0 0 14px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+    .dock-input {
+      flex: 1; min-width: 0; height: 46px;
+      background: #050816; border: 1px solid rgba(99, 102, 241, 0.38);
+      border-radius: 16px; padding: 0 13px; color: #fff; font-size: 14px; outline: none;
+    }
+    .dock-input:focus { border-color: #22d3ee; }
+    .btn-stop-spk {
+      height: 46px; padding: 0 12px; border-radius: 14px; flex-shrink: 0;
+      background: #fbbf24; color: #020617; font-size: 12px; font-weight: 900;
+    }
+    .btn-send {
+      height: 46px; padding: 0 15px; border-radius: 15px; flex-shrink: 0;
+      background: linear-gradient(135deg, #34d399, #22d3ee);
+      color: #020617; font-size: 14px; font-weight: 900;
+      box-shadow: 0 4px 14px rgba(52, 211, 153, 0.35);
+    }
+
+    /* КАРТОЧКИ УЧЕБНИКА, ШПАРГАЛОК И ИГР */
+    .filter-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .btn-pill {
+      min-height: 40px; padding: 8px 14px; border-radius: 14px;
+      font-size: 12.5px; font-weight: 900;
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+    }
+    .btn-pill.active { background: #22d3ee; color: #020617; border-color: transparent; }
+
+    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 680px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+    .card {
+      background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 22px; padding: 16px; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+    .card-tag { font-size: 11.5px; font-weight: 800; color: #67e8f9; }
+    .card-title { font-size: 16px; font-weight: 900; color: #fff; margin: 4px 0; line-height: 1.3; }
+    .card-list { margin: 6px 0 0 0; padding-left: 16px; font-size: 12.5px; color: #cbd5e1; line-height: 1.5; }
+    .formula-box {
+      background: #050816; border: 1px solid #1e293b; border-radius: 12px;
+      padding: 8px 10px; font-family: monospace; font-size: 12px; color: #a5f3fc;
+    }
+    .btn-card-action {
+      width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 15px;
+      background: linear-gradient(135deg, #22d3ee, #6366f1);
+      color: #020617; font-size: 13px; font-weight: 900;
+    }
+    .btn-card-voice {
+      width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 15px;
+      background: rgba(139, 92, 246, 0.22); border: 1px solid rgba(167, 139, 250, 0.45);
+      color: #ede9fe; font-size: 13px; font-weight: 800;
+    }
+
+    /* ИГРОВОЙ ЭКРАН */
+    .game-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .game-tab {
+      min-height: 46px; padding: 8px 10px; border-radius: 16px;
+      font-size: 12.5px; font-weight: 900; background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+    }
+    .game-tab.active-m { background: linear-gradient(135deg, #34d399, #22d3ee); color: #020617; border-color: transparent; }
+    .game-tab.active-t { background: linear-gradient(135deg, #e879f9, #6366f1); color: #020617; border-color: transparent; }
+    .game-arena {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(23, 37, 84, 0.9));
+      border: 1px solid rgba(52, 211, 153, 0.38); border-radius: 24px;
+      padding: 20px 16px; text-align: center;
+    }
+    .game-word { font-size: 30px; font-weight: 900; color: #fff; padding: 18px 0; line-height: 1.3; }
+    @media (min-width: 640px) { .game-word { font-size: 46px; } }
+    .game-opts { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 14px 0; }
+    .btn-game-opt {
+      min-width: 112px; min-height: 64px; padding: 14px 24px; border-radius: 22px;
+      background: linear-gradient(135deg, #22d3ee, #6366f1);
+      color: #020617; font-size: 26px; font-weight: 900; text-transform: uppercase;
+      box-shadow: 0 8px 20px rgba(34, 211, 238, 0.28);
+    }
+    .game-fb { font-size: 13.5px; font-weight: 800; min-height: 26px; margin-top: 8px; }
+
+    /* МОДАЛЬНЫЕ ОКНА ПОВЕРХ ВСЕГО ЭКРАНА */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(2, 6, 23, 0.86); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-box {
+      width: 100%; max-width: 500px; max-height: 90dvh; overflow-y: auto;
+      background: #0f172a; border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 13px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .modal-title { font-size: 16px; font-weight: 900; color: #6ee7b7; }
+    .btn-close {
+      width: 34px; height: 34px; border-radius: 11px; background: #1e293b; color: #cbd5e1; font-size: 16px;
+    }
+    .field-label { display: block; font-size: 12px; font-weight: 800; color: #c7d2fe; margin-bottom: 5px; }
+    .full-control {
+      width: 100%; background: #050816; border: 1px solid #334155; color: #fff;
+      border-radius: 14px; padding: 11px 12px; font-size: 13px; font-weight: 700; outline: none;
+    }
+    .mood-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-mood {
+      min-height: 42px; border-radius: 13px; font-size: 12px; font-weight: 900;
+      background: #1e293b; color: #e2e8f0;
+    }
+    .btn-mood.active-cheer { background: #fbbf24; color: #020617; }
+    .btn-mood.active-calm { background: #22d3ee; color: #020617; }
+    .tip-card {
+      background: rgba(30, 27, 75, 0.7); border: 1px solid rgba(129, 140, 248, 0.35);
+      border-radius: 16px; padding: 12px; font-size: 12px; color: #e0e7ff; line-height: 1.45;
+    }
+    .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-modal-main {
+      flex: 1; min-height: 44px; padding: 10px 14px; border-radius: 15px;
+      background: linear-gradient(135deg, #34d399, #22d3ee); color: #020617; font-size: 13.5px; font-weight: 900;
+    }
+    .btn-modal-sec {
+      min-height: 44px; padding: 10px 16px; border-radius: 15px;
+      background: #1e293b; color: #fff; font-size: 13px; font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">🚀</div>
+          <div>
+            <div class="brand-title">Космо-Русский <span id="rankLabel" class="rank-pill">✨ Кадет</span></div>
+            <div class="brand-sub">4 класс • Королёв • В. П. Канакина</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="stat-chip stat-stars">⭐ <span id="starsVal">0</span></span>
+          <span id="comboChip" class="stat-chip stat-combo hidden">🔥 <span id="comboVal">0</span></span>
+          <button type="button" onclick="openModal('voiceModal')" id="voiceTopBtn" class="btn-chip-voice">🔊 <span id="voiceChipText">🍎 Siri / Живой</span></button>
+          <button type="button" onclick="openModal('keyModal')" class="btn-chip-key">⚙️ Ключ</button>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button type="button" onclick="setTab('lesson')" id="nav-lesson" class="nav-btn active">🎙️ Урок</button>
+        <button type="button" onclick="setTab('book')" id="nav-book" class="nav-btn">📘 Учебник</button>
+        <button type="button" onclick="setTab('hacks')" id="nav-hacks" class="nav-btn">💡 Правила</button>
+        <button type="button" onclick="setTab('games')" id="nav-games" class="nav-btn">☄️ Игры (2)</button>
+      </nav>
+    </header>
+
+    <div id="dlBar" class="dl-bar-wrap hidden">
+      <div class="dl-bar"><span id="dlText">Загружаем нейро-голос...</span><div class="dl-track"><div id="dlFill" class="dl-fill" style="width:8%"></div></div></div>
+    </div>
+
+    <main class="app-body">
+      <section id="tab-lesson" class="tab-pane">
+        <div class="lesson-top">
+          <div class="board-card">
+            <div class="board-meta">
+              <span class="board-tag">✨ Доска орфограмм ЦУПа</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" onclick="toggleReveal()" id="revealBtn" class="btn-mini-toggle">👀 Буква</button>
+                <button type="button" onclick="toggleExDrawer()" class="btn-mini-toggle">📖 Стр. / упр.</button>
+              </div>
+            </div>
+            <div id="boardWord" class="board-word"></div>
+            <div id="boardRule" class="board-rule"></div>
+            <div id="exDrawer" class="ex-drawer hidden">
+              <select id="exPart" class="sel-dark"><option value="Часть 1">Ч. 1</option><option value="Часть 2">Ч. 2</option></select>
+              <input id="exPage" type="number" placeholder="Стр." class="inp-dark inp-num" />
+              <input id="exNum" type="number" placeholder="Упр." class="inp-dark inp-num" />
+              <button type="button" onclick="openExercise()" class="btn-primary-sm">Открыть</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="chatArea" class="chat-scroll"></div>
+
+        <div id="photoBar" class="photo-bar hidden">
+          <div class="photo-bar-left"><img id="photoThumb" class="photo-thumb" alt="Фото" /><span>📷 Фото страницы готово</span></div>
+          <button type="button" onclick="clearPhoto()" class="btn-danger-xs">✕ Убрать</button>
+        </div>
+
+        <div class="dock-bar">
+          <input type="file" id="camIn" accept="image/*" class="hidden" onchange="onPhotoPick(event)" />
+          <button type="button" onclick="document.getElementById('camIn').click()" class="btn-cam" title="Сфотографировать тетрадь или учебник">📷</button>
+          <button type="button" onclick="toggleMic()" id="micBtn" class="btn-mic" title="Сказать голосом">🎙️</button>
+          <input id="msgIn" type="text" placeholder="Ответ или номер упр..." onkeydown="if(event.key==='Enter')sendUserMsg()" class="dock-input" />
+          <button type="button" onclick="stopLiveSpeech()" id="stopSpkBtn" class="btn-stop-spk hidden">⏹</button>
+          <button type="button" onclick="sendUserMsg()" id="sendBtn" class="btn-send">➤</button>
+        </div>
+      </section>
+
+      <section id="tab-book" class="tab-pane hidden">
+        <div class="tab-scroll">
+          <div class="filter-row">
+            <button type="button" onclick="renderBook(1)" id="bPart1" class="btn-pill active">📘 Часть 1</button>
+            <button type="button" onclick="renderBook(2)" id="bPart2" class="btn-pill">📗 Часть 2 + ВПР</button>
+          </div>
+          <div id="bookGrid" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <section id="tab-hacks" class="tab-pane hidden">
+        <div class="tab-scroll"><div id="hacksGrid" class="cards-grid"></div></div>
+      </section>
+
+      <section id="tab-games" class="tab-pane hidden">
+        <div class="tab-scroll">
+          <div class="game-switch">
+            <button type="button" onclick="setGame('m')" id="gmM" class="game-tab active-m">☄️ Метеориты (32)</button>
+            <button type="button" onclick="setGame('t')" id="gmT" class="game-tab">🚀 Спряжения (16)</button>
+          </div>
+          <div id="gameBox" class="game-arena"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="voiceModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-head"><div class="modal-title">😄 Живой и весёлый голос</div><button type="button" onclick="closeModal('voiceModal')" class="btn-close">✕</button></div>
+      <div>
+        <label class="field-label">Режим озвучки (работает в РФ без VPN):</label>
+        <select id="vModeSel" onchange="onVoiceCfgChange()" class="full-control">
+          <option value="smart:siri_natural">🍎 Siri / Лучший живой голос устройства (Android Google • iPad Siri)</option>
+          <option value="cloud:alice_cheerful">✨ Весёлый нейро-голос Светлана (Облачный поток в стиле Алисы)</option>
+          <option value="piper:ru_RU-irina-medium">🎙 Офлайн ИИ Ирина (Piper VITS в браузере, ~60 МБ)</option>
+          <option value="piper:ru_RU-dmitri-medium">🚀 Офлайн ИИ Дмитрий (Командир ЦУПа)</option>
+          <option value="device:manual">🗣️ Выбрать вручную из голосов этого устройства</option>
+          <option value="off">🔇 Без озвучки</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Русские голоса, найденные на этом телефоне / планшете:</label>
+        <select id="sysVoiceSel" onchange="onVoiceCfgChange()" class="full-control"></select>
+      </div>
+      <div class="mood-grid">
+        <button type="button" onclick="setMood('cheerful')" id="moodCheer" class="btn-mood active-cheer">😄 Весёлый и бодрый</button>
+        <button type="button" onclick="setMood('calm')" id="moodCalm" class="btn-mood">🙂 Спокойный учитель</button>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#c7d2fe;margin-bottom:4px;"><span>Темп речи:</span><span id="spdLbl" style="color:#6ee7b7;">1.12x</span></div>
+        <input id="spdRng" type="range" min="0.90" max="1.35" step="0.02" value="1.12" oninput="onVoiceCfgChange()" style="width:100%;accent-color:#34d399;" />
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#e2e8f0;">
+        <input type="checkbox" id="sfxChk" checked onchange="onVoiceCfgChange()" style="accent-color:#34d399;width:16px;height:16px;" /> Весёлые космические звуки при ответах
+      </label>
+      <div class="tip-card">
+        <b style="color:#fcd34d;">📱 Совет для iPad и Android:</b><br/>
+        • На <b>Android</b> в Chrome сразу работает живой голос <i>Google русский</i>.<br/>
+        • На <b>iPad</b> откройте <i>Настройки → Универсальный доступ → Устный контент → Голоса → Русский</i> и скачайте <b>Siri (Голос 1)</b>.
+      </div>
+      <div class="modal-actions">
+        <button type="button" onclick="speakLive('Ух ты! Привет, Елисей! Теперь на твоём телефоне и планшете всё удобно и красиво! Полетели!')" class="btn-modal-main">▶️ Проверить голос</button>
+        <button type="button" onclick="closeModal('voiceModal')" class="btn-modal-sec">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="keyModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-head"><div class="modal-title" style="color:#67e8f9;">🔑 Бесплатный ключ ИИ OpenRouter</div><button type="button" onclick="closeModal('keyModal')" class="btn-close">✕</button></div>
+      <div style="font-size:12.5px;color:#cbd5e1;line-height:1.45;">Без ключа уже работает встроенный весёлый тренажёр ЦУПа на 12 миссий! Для проверки фото тетради и любых упражнений вставьте бесплатный ключ с <b>openrouter.ai/settings/keys</b> (0 ₽, без карты, без VPN):</div>
+      <input id="keyIn" type="password" placeholder="sk-or-v1-..." class="full-control" style="font-family:monospace;" />
+      <div class="modal-actions">
+        <button type="button" onclick="saveKey()" class="btn-modal-main">Сохранить ключ</button>
+        <button type="button" onclick="copyMagic()" class="btn-modal-sec">🔗 Ссылка с ключом</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CURRICULUM = [{"id":"p1-repeat","part":1,"sectionTitle":"Часть 1 • Раздел 1","pages":"Стр. 4–25","title":"Повторение: текст, основа предложения и словосочетание","subtopics":["Тема и главная мысль текста, типы текстов","Подлежащее и сказуемое — главные члены предложения","Отличие словосочетания от грамматической основы"],"boardMasked":"Серебристая [?] летит","boardSolved":"Серебристая [ракета] летит","boardRule":"Подлежащее и сказуемое — основа предложения!","tutorPrompt":"Потренируем раздел «Повторение» из Части 1 учебника Канакиной: грамматическую основу и словосочетания на космических примерах!"},{"id":"p1-homog","part":1,"sectionTitle":"Часть 1 • Раздел 2","pages":"Стр. 26–40","title":"Однородные члены предложения, союзы И, А, НО и сложные предложения","subtopics":["Интонация перечисления и запятая между однородными членами","Запятая перед союзами А и НО, отсутствие запятой перед одиночным И","Простые и сложные предложения (две основы)"],"boardMasked":"взлетела[?] но скрылась","boardSolved":"взлетела[,] но скрылась","boardRule":"Перед союзами А и НО всегда ставим запятую!","tutorPrompt":"Давай потренируем запятые при однородных членах с союзами И, А, НО и сложные предложения по Части 1 учебника Канакиной!"},{"id":"p1-lexic","part":1,"sectionTitle":"Часть 1 • Раздел 3","pages":"Стр. 41–57","title":"Лексика: синонимы, антонимы, омонимы и фразеологизмы","subtopics":["Прямое и переносное значение слов, многозначные слова","Синонимы, антонимы и слова-близнецы омонимы","Крылатые выражения — фразеологизмы («рукой подать», «во весь дух»)"],"boardMasked":"далеко́ ↔ [?]","boardSolved":"далеко́ ↔ [близко]","boardRule":"Антонимы — слова с противоположным значением!","tutorPrompt":"Потренируем синонимы, антонимы и весёлые фразеологизмы по Части 1 учебника Канакиной!"},{"id":"p1-morpheme","part":1,"sectionTitle":"Часть 1 • Раздел 4","pages":"Стр. 58–79","title":"Состав слова (разбор №2), суффиксы -ЕК / -ИК и Наречие","subtopics":["Корень, приставка, суффикс, окончание и основа слова","Секрет убегающего гласного в суффиксах -ЕК и -ИК (замочек / ключик)","Наречие как неизменяемая часть речи (впереди, издалека, аккуратно)"],"boardMasked":"золотой клю́ч[?]к","boardSolved":"золотой клю́ч[и]к","boardRule":"Нет ключика — гласный не убежал, пишем -ИК!","tutorPrompt":"Потренируем разбор по составу под цифрой 2, суффиксы -ЕК/-ИК и неизменяемые наречия по учебнику Канакиной!"},{"id":"p1-declension","part":1,"sectionTitle":"Часть 1 • Раздел 5","pages":"Стр. 80–101","title":"Имя существительное: 6 падежей и три склонения","subtopics":["Определение падежа по вопросам и предлогам","1-е склонение (-а/-я), 2-е склонение (м.р. с нулевым и ср.р. -о/-е), 3-е склонение (ж.р. с Ь)","Несклоняемые существительные (метро, пальто, шоссе, какао)"],"boardMasked":"на космодро́ме ([?] скл.)","boardSolved":"на космодро́ме ([2-е] скл.)","boardRule":"Космодром — м.р. с нулевым окончанием, 2-е склонение!","tutorPrompt":"Давай потренируем три склонения и падежи имён существительных по Части 1 учебника Канакиной!"},{"id":"p1-endings","part":1,"sectionTitle":"Часть 1 • Раздел 6","pages":"Стр. 102–142","title":"Безударные окончания существительных -Е / -И и слова на -ИЯ, -ИЙ, -ИЕ","subtopics":["Проверка безударных окончаний словами-шпионами: лиса (1), конь (2), степь (3)","Особое правило для слов на -ИЯ, -ИЙ, -ИЕ: на станции, в планетарии, о созвездии","Морфологический разбор имени существительного под цифрой 3"],"boardMasked":"на орбита́льной ста́нц[?]","boardSolved":"на орбита́льной ста́нц[ии]","boardRule":"Слова на -ИЯ, -ИЙ, -ИЕ в П.п. всегда имеют -ИИ!","tutorPrompt":"Потренируем безударные окончания существительных -Е и -И и ловушку на -ИЯ, -ИЙ, -ИЕ по учебнику Канакиной!"},{"id":"p2-adj","part":2,"sectionTitle":"Часть 2 • Раздел 1","pages":"Стр. 4–51","title":"Имя прилагательное: проверка падежных окончаний вопросом","subtopics":["Связь прилагательного с существительным в роде, числе и падеже","Проверка безударного окончания ударным вопросом (како́м? — в откры́том / си́нем)","Окончания -ОГО / -ЕГО (произносим В, пишем Г) и разбор №3"],"boardMasked":"в откры́т[?] ко́смосе","boardSolved":"в откры́т[ом] ко́смосе","boardRule":"В космосе (како́м?) — пишем окончание -ОМ / -ЕМ!","tutorPrompt":"Открываем Часть 2 учебника Канакиной: потренируем безударные окончания имён прилагательных по ударному вопросу!"},{"id":"p2-pronoun","part":2,"sectionTitle":"Часть 2 • Раздел 2","pages":"Стр. 52–67","title":"Личные местоимения 1, 2, 3-го лица и буква Н после предлогов","subtopics":["Личные местоимения единственного и множественного числа","Раздельное написание предлогов с местоимениями (у меня, ко мне, с тобой)","Добавление буквы Н у местоимений 3-го лица после предлогов: к нему, у неё, с ними"],"boardMasked":"подлетел к [?]ему","boardSolved":"подлетел к [н]ему","boardRule":"После предлога к местоимению 3-го лица добавляется Н!","tutorPrompt":"Потренируем личные местоимения 1, 2, 3-го лица и правописание с предлогами по Части 2 учебника Канакиной!"},{"id":"p2-verb-tsya","part":2,"sectionTitle":"Часть 2 • Раздел 3","pages":"Стр. 68–87","title":"Глагол: неопределённая форма, ловушка -ТСЯ / -ТЬСЯ и 2-е лицо -ЕШЬ / -ИШЬ","subtopics":["Вопросы неопределённой формы: что делать? что сделать?","Проверка -ТСЯ и -ТЬСЯ по наличию Ь в вопросе","Мягкий знак после шипящих в глаголах 2-го лица ед. ч. (летишь, бережёшь)"],"boardMasked":"ракета гото́ви[?] к старту","boardSolved":"ракета гото́ви[тся] к старту","boardRule":"Ракета (что делает?) — без Ь в вопросе пишем -ТСЯ!","tutorPrompt":"Давай разберём главную тему Части 2 учебника Канакиной: -ТСЯ и -ТЬСЯ в глаголах и мягкий знак в -ЕШЬ / -ИШЬ!"},{"id":"p2-verb-conj","part":2,"sectionTitle":"Часть 2 • Раздел 4","pages":"Стр. 88–118","title":"I и II спряжение глаголов + 11 глаголов-исключений и суффикс -Л-","subtopics":["Секрет «ЦелУЮ, мИлАЯ»: окончания I спряжения (-е, -ут/-ют) и II спряжения (-и, -ат/-ят)","11 глаголов-исключений II спряжения и глаголы брить, стелить (I спряжение)","Гласная перед суффиксом -Л- в прошедшем времени (по инфинитиву: сеять — сеял, видеть — видел)"],"boardMasked":"космонавт смо́тр[?]т","boardSolved":"космонавт смо́тр[и]т","boardRule":"Смотреть — исключение II спряжения, пишем И!","tutorPrompt":"Потренируем I и II спряжение глаголов и все 11 глаголов-исключений по Части 2 учебника Канакиной!"},{"id":"p2-vpr","part":2,"sectionTitle":"Часть 2 • Итоги и ВПР","pages":"Стр. 119–154","title":"Подготовка к ВПР: ударения, словарные слова и разборы 1, 2, 3, 4","subtopics":["Трудные ударения ВПР 4 класса (звони́т, торты́, ба́нты, краси́вее, положи́л)","Фонетический (1), морфемный (2), морфологический (3) и синтаксический (4) разборы","Все словарные слова 4 класса из словарика учебника Канакиной"],"boardMasked":"инженер звон[?]т в ЦУП","boardSolved":"инженер звон[и́]т в ЦУП","boardRule":"В слове звони́т ударение всегда падает на И!","tutorPrompt":"Устроим бодрую космическую тренировку к ВПР за 4 класс: ударения, разборы и хитрые ловушки!"}];
+    const DEMO_QUEST = [{"stepNum":0,"topicId":"p1-endings","question":"Ух ты, связь с ЦУПом Королёва на пятёрку! Привет, Елисей! Запускаем наш бодрый космический тренажёр по учебнику Канакиной. Первая загадка на смекалку: какие буквы напишем на конце в фразе «на орбитальной станц...» — букву Е или две буквы ИИ?","boardMasked":"на орбита́льной ста́нц[?]","boardSolved":"на орбита́льной ста́нц[ии]","boardRule":"Слова на -ИЯ, -ИЙ, -ИЕ в П.п. имеют -ИИ!","hintOnWrong":"Ага, хитрая космическая ловушка! Слово «станция» заканчивается на -ИЯ. У таких слов в Предложном падеже (о чём? на чём?) всегда пишутся две буквы ИИ! Напиши: ИИ.","praiseOnRight":"Точно в цель! Станция на -ИЯ, поэтому пишем «на станции» с двумя ИИ!"},{"stepNum":1,"topicId":"p2-verb-tsya","question":"Ракета готови... к старту в Королёве! Как напишем глагол — «готовится» (ТСЯ без мягкого знака) или «готовиться» (ТЬСЯ с мягким знаком)?","boardMasked":"ракета гото́ви[?] к старту","boardSolved":"ракета гото́ви[тся] к старту","boardRule":"Задай вопрос: ракета (что делает?) — мягкого знака нет!","hintOnWrong":"Давай проверим вопросом от слова «ракета»: ракета (что делаеТ?) — в самом вопросе мягкого знака нет! Значит, пишем ТСЯ или ТЬСЯ?","praiseOnRight":"Идеальная стыковка! Что делает? — готовится, пишем -ТСЯ без мягкого знака!"},{"stepNum":2,"topicId":"p2-verb-conj","question":"Космонавт смо́тр...т на Землю в иллюминатор! Какую букву вставим в окончание глагола «смотрит» — Е или И?","boardMasked":"космонавт смо́тр[?]т","boardSolved":"космонавт смо́тр[и]т","boardRule":"Смотреть — глагол-исключение II спряжения!","hintOnWrong":"Вспомни стишок-ракету: «Гнать, держать, смотреть и видеть...» — это глагол-исключение 2-го спряжения («мИлАЯ»)! Какую букву пишем — Е или И?","praiseOnRight":"Блеск! «Смотреть» — исключение 2-го спряжения, смело пишем букву И: смотрит!"},{"stepNum":3,"topicId":"p1-morpheme","question":"Золотой клю́ч...к от космического люка! Какую букву напишем в суффиксе слова «ключик» — Е или И?","boardMasked":"золотой клю́ч[?]к","boardSolved":"золотой клю́ч[и]к","boardRule":"Проверь: «нет ключика» — гласный не убежал!","hintOnWrong":"Подставь слово «нет»: нет ключика! Гласный остался на месте и никуда не убежал (в отличие от «замочек — нет замочка»). Значит, пишем букву И!","praiseOnRight":"Верно! Нет ключика — гласный на месте, значит суффикс -ИК!"},{"stepNum":4,"topicId":"p1-declension","question":"Определи склонение слова «космодро́м» (1-е, 2-е или 3-е)! Подсказка: поставь в начальную форму — он мой, космодром.","boardMasked":"космодро́м — [?] склонение","boardSolved":"космодро́м — [2-е] склонение","boardRule":"Мужской род с нулевым окончанием — это 2-е склонение!","hintOnWrong":"Смотри: «космодром» — мужской род с нулевым окончанием (как слово-шпион «конь»). Это 1-е, 2-е или 3-е склонение?","praiseOnRight":"Точно! Мужской род с нулевым окончанием — это 2-е склонение!"},{"stepNum":5,"topicId":"p2-adj","question":"Спутник летит в откры́т... ко́смосе! Какое окончание напишем у прилагательного — ОМ или ЕМ?","boardMasked":"в откры́т[?] ко́смосе","boardSolved":"в откры́т[ом] ко́смосе","boardRule":"Задай ударный вопрос: в космосе (како́м?) — откры́тОМ!","hintOnWrong":"Спроси от существительного: в космосе (како́м?) — после твёрдого Т пишем окончание ОМ!","praiseOnRight":"Супер! В космосе (како́м?) открытОМ — проверка вопросом работает безотказно!"},{"stepNum":6,"topicId":"p2-pronoun","question":"Корабль подлетел к ... (местоимение ОН). Как правильно написать после предлога «к» — «к ему» или «к нему»?","boardMasked":"подлетел к [?]","boardSolved":"подлетел к [нему]","boardRule":"У местоимений 3-го лица после предлогов появляется буква Н!","hintOnWrong":"У местоимений 3-го лица (он, она, оно, они) после любого предлога в начале вырастает буква Н: у него, к ней, к нему! Напиши верное слово.","praiseOnRight":"Молодец! После предлога добавляется буква Н — «к нему» (пишем раздельно)!"},{"stepNum":7,"topicId":"p1-homog","question":"«Ракета взлетела... но быстро скрылась за облаками». Нужна ли запятая перед союзом НО? Ответь «да» или «нет»!","boardMasked":"взлетела[?] но скрылась","boardSolved":"взлетела[,] но скрылась","boardRule":"Перед союзами А и НО запятая ставится ВСЕГДА!","hintOnWrong":"Запомни железный закон ЦУПа: перед маленькими, но гордыми союзами А и НО запятая ставится всегда! Значит, нужна запятая?","praiseOnRight":"Правильно! Перед союзами А и НО всегда ставим запятую!"},{"stepNum":8,"topicId":"p1-repeat","question":"Найди подлежащее (о ком или о чём говорится?) в предложении: «Серебристая ракета быстро мчится к Марсу». Назови одно слово!","boardMasked":"Серебристая [?] мчится","boardSolved":"Серебристая [ракета] мчится","boardRule":"Подлежащее отвечает на вопрос КТО? или ЧТО? (И. п.)","hintOnWrong":"Задай вопрос Именительного падежа: (что?) мчится к Марсу? Назови главное слово-предмет!","praiseOnRight":"Отлично! (Что?) ракета — это подлежащее, а «мчится» — сказуемое!"},{"stepNum":9,"topicId":"p1-lexic","question":"Подбери слово-антоним (наоборот по смыслу) к наречию «далеко́»!","boardMasked":"далеко́ ↔ [?]","boardSolved":"далеко́ ↔ [бли́зко]","boardRule":"Антонимы — слова с противоположным значением!","hintOnWrong":"Если Луна далеко, то родной дом совсем... (как? назови слово наоборот!).","praiseOnRight":"Верно! Далеко — близко (или рядом) — отличная пара антонимов!"},{"stepNum":10,"topicId":"p2-vpr","question":"Задание из ВПР 4 класса на ударение! В слове «звони́т» ударение падает на ПЕРВЫЙ слог (зво́нит) или на ВТОРОЙ слог (звони́т)?","boardMasked":"инженер звон[?]т","boardSolved":"инженер звон[и́]т","boardRule":"Запомни рифму: командир звони́т — ракета лети́т!","hintOnWrong":"Подсказка-рифма из ЦУПа: «Командир звони́т — спутник в космос лети́т!». Значит, на какой слог падает ударение — на первый или на второй?","praiseOnRight":"Супер! Конечно на второй слог — звони́т (как лети́т)! На ВПР ты эту ловушку щёлкнешь сразу!"},{"stepNum":11,"topicId":"p2-vpr","question":"Словарное слово из Королёва: космический инж...не́р! Какую букву напишем после Ж — букву Е или букву И?","boardMasked":"космический инж[?]не́р","boardSolved":"космический инж[е]не́р","boardRule":"В слове ИНЖЕНЕР обе гласные после Ж и Н — буквы Е!","hintOnWrong":"Секрет Королёва: в слове инжЕнЕр две дружные буквы Е! Напиши букву Е.","praiseOnRight":"Точно! Космический инженер — пишем две буквы Е! Полный цикл миссий пройден на отлично!"}];
+    const HACKS = [{"id":"h1","part":2,"tag":"Спряжения глаголов","title":"Секретный код «ЦелУЮ, мИлАЯ»","formula":"I спр. → Е, У, Ю («ЦелУЮ»)  |  II спр. → И, А, Я («мИлАЯ»)","text":"Чтобы не путать безударные окончания глаголов: в 1-м спряжении пишем буквы из слова «ЦелУЮ» (-ешь, -ет, -ут, -ют), а во 2-м спряжении — из слова «мИлАЯ» (-ишь, -ит, -ат, -ят)!","quizQ":"Они стро...т ракету (строить — на -ИТЬ, II спр.)","quizOpts":["строят (буква Я)","строют (буква Ю)"],"quizAns":0},{"id":"h2","part":2,"tag":"11 исключений","title":"Стишок-ракета про 11 глаголов-исключений","formula":"4 на -АТЬ + 7 на -ЕТЬ = II спряжение (-ИШЬ, -ИТ, -АТ/-ЯТ)","text":"Гнать, держать, смотреть и видеть, дышать, слышать, ненавидеть, и зависеть, и вертеть, и обидеть, и терпеть! Хоть они и не на -ИТЬ, все они живут во 2-м спряжении — пишем И, А, Я!","quizQ":"Ты слыш...шь сигнал со спутника?","quizOpts":["слышешь","слышишь"],"quizAns":1},{"id":"h3","part":2,"tag":"Исключения I спр.","title":"Два беглеца в 1-е спряжение: БРИТЬ и СТЕЛИТЬ","formula":"БРИТЬ, СТЕЛИТЬ → I спряжение (стелЕшь, стелЮт, бреЕт)","text":"Глаголы «брить» и «стелить» заканчиваются на -ИТЬ, но сбежали в 1-е спряжение! Поэтому в них всегда пишем буквы Е и Ю: ты стелешь, они стелют.","quizQ":"Облака стел...тся над космодромом:","quizOpts":["стелются","стелятся"],"quizAns":0},{"id":"h4","part":2,"tag":"-ТСЯ и -ТЬСЯ","title":"Ловушка -ТСЯ или -ТЬСЯ за 2 секунды","formula":"Что делаТЬ? (есть Ь) → -ТЬСЯ  |  Что делаеТ? (нет Ь) → -ТСЯ","text":"Спроси к глаголу вопрос! Если в вопросе звучит мягкий знак (что делаТЬ?) — смело пиши -ТЬСЯ: экипаж хочет (что делаТЬ?) отправиТЬСЯ. Если Ь в вопросе нет (что делаеТ?) — он отправляеТСЯ!","quizQ":"Елисей любил учи... новому:","quizOpts":["учиться (что делать?)","учится (что делает?)"],"quizAns":0},{"id":"h5","part":1,"tag":"Окончания -Е / -И","title":"Три слова-шпиона для склонений: ЛИСА, КОНЬ, СТЕПЬ","formula":"1 скл. → лиса́ (о лисе́) | 2 скл. → конь (на коне́) | 3 скл. → степь (в степи́)","text":"Забудь скучные таблицы падежей! Подставь вместо трудного слова проверочного шпиона того же склонения с ударным окончанием: в тетрад... (3 скл., как в степи́) — пишем И! На космодром... (2 скл., как на коне́) — пишем Е!","quizQ":"Запись в бортовой тетрад... (3-е склонение):","quizOpts":["в тетради","в тетраде"],"quizAns":0},{"id":"h6","part":1,"tag":"Ловушка -ИЯ, -ИЙ, -ИЕ","title":"Двойной сигнал -ИИ на станции и в планетарии","formula":"Слова на -ИЯ, -ИЙ, -ИЕ в Предложном падеже → всегда -ИИ!","text":"Существительные на -ИЯ (станция, Россия), -ИЙ (планетарий) и -ИЕ (созвездие, путешествие) в Предложном падеже никогда не имеют буквы Е — на конце всегда две буквы ИИ: на станциИ, о путешествиИ!","quizQ":"Мечтать о космическом путешестви...:","quizOpts":["о путешествии (-ИИ)","о путешествие (-ИЕ)"],"quizAns":0},{"id":"h7","part":1,"tag":"Суффиксы -ЕК / -ИК","title":"КлючИК и замочЕК: фокус с убегающим гласным","formula":"Нет кого/чего? Гласный убежал → -ЕК | Остался → -ИК","text":"Подставь слово «нет»! Замочек — нет замочка (гласный сбежал, значит пишем Е!). Ключик — нет ключика, кораблик — нет кораблика (гласный остался на посту, пишем И!).","quizQ":"Бумажный корабл...к:","quizOpts":["кораблик (нет кораблика)","кораблек"],"quizAns":0},{"id":"h8","part":1,"tag":"Запятые и союзы","title":"Радар запятых перед союзами И, А, НО","formula":"Перед А, НО → всегда запятая (,) | Одиночный И → без запятой","text":"Перед союзами А и НО запятая ставится всегда! Перед одиночным союзом И между однородными членами запятая НЕ нужна, но если союз И повторяется (и Луна, и Марс) — ставим запятую!","quizQ":"Спутник маленький... но очень умный:","quizOpts":["запятая перед НО нужна","запятая не нужна"],"quizAns":0},{"id":"h9","part":2,"tag":"Прилагательные","title":"Ударный вопрос для окончаний прилагательных","formula":"Како́м? → -ОМ/-ЕМ | Како́го? → пишем -ОГО/-ЕГО (говорим В, пишем Г!)","text":"Прилагательное повторяет окончание своего ударного вопроса от существительного! Только помни хитрый звук [В] в Родительном падеже: произносим «яркоВО», а пишем всегда «яркоГО / синеГО»!","quizQ":"Свет далёк... звёздного маяка:","quizOpts":["далёкого (-ОГО)","далёково (-ОВО)"],"quizAns":0},{"id":"h10","part":2,"tag":"Местоимения","title":"Предлоги с местоимениями и секретная буква Н","formula":"Предлог + местоимение = РАЗДЕЛЬНО! После предлога + ОН/ОНА/ОНИ → +Н","text":"Предлоги с местоимениями всегда пишутся раздельно (у меня, со мной, к тебе). А к местоимениям 3-го лица (он, она, оно, они) после предлога пристыковывается буква Н: к нему, у неё, с ними!","quizQ":"Мы гордимся встречей с ... (они):","quizOpts":["с ними (добавляем Н)","с ими"],"quizAns":0},{"id":"h11","part":2,"tag":"Шипящие + Ь","title":"Мягкий знак после шипящих в глаголах 2-го лица","formula":"Глагол 2-го лица (ТЫ что делаешь?) → ВСЕГДА с Ь (-ЕШЬ / -ИШЬ)!","text":"У существительных после шипящих мягкий знак зависит от рода (ночь — 3 скл. с Ь, луч — 2 скл. без Ь). А вот у глаголов 2-го лица (ты летишь, ты бережёшь, ты видишься) мягкий знак пишется ВСЕГДА!","quizQ":"Ты управляеш... космическим кораблём:","quizOpts":["управляешь (с Ь)","управляеш (без Ь)"],"quizAns":0},{"id":"h12","part":1,"tag":"Наречия","title":"Неизменяемые наречия: ВПЕРЕДИ, ИЗДАЛЕКА, СПРАВА","formula":"Приставки ИЗ-/ДО-/С- → на конце -А | В-/НА-/ЗА- → на конце -О","text":"Наречия никогда не изменяются и не имеют окончаний — на конце у них суффикс! Проверить его помогает слово «окно»: из окна́ — значит издалека́, с окна́ — спра́ва, на окно́ — нале́во!","quizQ":"Видеть Землю издалек... (проверка: из окна́):","quizOpts":["издалека (суффикс -А)","издалеко (суффикс -О)"],"quizAns":0}];
+    const DICT = [{"id":"w1","masked":"к_смона́вт","full":"космона́вт","ans":"о","opts":["о","а"],"hint":"Проверим словом ко́смос — пишем О!"},{"id":"w2","masked":"инж_не́р","full":"инжене́р","ans":"е","opts":["е","и"],"hint":"В Королёве работают космические инжЕнЕры — две буквы Е!"},{"id":"w3","masked":"г_ризо́нт","full":"горизо́нт","ans":"о","opts":["о","а"],"hint":"Запомни ассоциацию: гОры на гОризонте!"},{"id":"w4","masked":"ра_тоя́ние","full":"расстоя́ние","ans":"сс","opts":["сс","с"],"hint":"Удвоенная СС на стыке приставки и корня: рас-стояние!"},{"id":"w5","masked":"п_ссажи́р","full":"пассажи́р","ans":"а","opts":["а","о"],"hint":"ПАСсажир с ПАСпортом и удвоенной СС!"},{"id":"w6","masked":"пут_ше́ствие","full":"путеше́ствие","ans":"е","opts":["е","и"],"hint":"Между корнями ПУТЬ и ШЕСТВИЕ соединительная Е!"},{"id":"w7","masked":"а_ура́тно","full":"аккура́тно","ans":"кк","opts":["кк","к"],"hint":"Стыковку проводим аККуратно — две буквы КК!"},{"id":"w8","masked":"вп_реди́","full":"впереди́","ans":"е","opts":["е","и"],"hint":"Проверочное слово — пе́ред! Наречие пишем слитно."},{"id":"w9","masked":"изд_лека́","full":"издалека́","ans":"а","opts":["а","о"],"hint":"Проверочное слово — да́ль! И на конце А (из окна́)."},{"id":"w10","masked":"эл_ктри́чество","full":"электри́чество","ans":"е","opts":["е","и"],"hint":"Проверочное слово — эле́ктрик!"},{"id":"w11","masked":"к_ни́кулы","full":"кани́кулы","ans":"а","opts":["а","о"],"hint":"От латинского названия яркой звезды Кани́кула (Сириус)!"},{"id":"w12","masked":"к_ра́бль","full":"кора́бль","ans":"о","opts":["о","а"],"hint":"Космический кОрабль — запомни букву О!"},{"id":"w13","masked":"к_манди́р","full":"команди́р","ans":"о","opts":["о","а"],"hint":"КОмандир экипажа отдаёт кОманду!"},{"id":"w14","masked":"ап_ара́т","full":"аппара́т","ans":"пп","opts":["пп","п"],"hint":"Космический аППарат — удвоенная ПП!"},{"id":"w15","masked":"м_та́лл","full":"мета́лл","ans":"е","opts":["е","и"],"hint":"Крепкий мЕталл с двумя ЛЛ на конце!"},{"id":"w16","masked":"св_рка́ть","full":"сверка́ть","ans":"е","opts":["е","и"],"hint":"Звёзды ярко свЕркают в ночном небе!"},{"id":"w17","masked":"в_кза́л","full":"вокза́л","ans":"о","opts":["о","а"],"hint":"Запомни букву О: вОкзал!"},{"id":"w18","masked":"б_га́ж","full":"бага́ж","ans":"а","opts":["а","о"],"hint":"БАгаж на борту — две буквы А!"},{"id":"w19","masked":"б_ле́т","full":"биле́т","ans":"и","opts":["и","е"],"hint":"Счастливый бИлет на космодром!"},{"id":"w20","masked":"п_рро́н","full":"перро́н","ans":"е","opts":["е","и"],"hint":"ПЕррон — буква Е и удвоенная РР!"},{"id":"w21","masked":"ал_е́я","full":"алле́я","ans":"лл","opts":["лл","л"],"hint":"АЛЛея Космонавтов — пишем две буквы ЛЛ!"},{"id":"w22","masked":"ба_е́йн","full":"бассе́йн","ans":"сс","opts":["сс","с"],"hint":"Гидроневесомость тренируют в баССейне — удвоенная СС!"},{"id":"w23","masked":"к_лле́кция","full":"колле́кция","ans":"о","opts":["о","а"],"hint":"КОЛЛекция метеоритов — О и две ЛЛ!"},{"id":"w24","masked":"п_йза́ж","full":"пейза́ж","ans":"е","opts":["е","и"],"hint":"Марсианский пЕйзаж — от французского слова с Е!"},{"id":"w25","masked":"п_ртре́т","full":"портре́т","ans":"о","opts":["о","а"],"hint":"ПОртрет Юрия Гагарина — буква О!"},{"id":"w26","masked":"с_лю́т","full":"салю́т","ans":"а","opts":["а","о"],"hint":"Орбитальная станция «САлют» — пишем А!"},{"id":"w27","masked":"п_бе́да","full":"побе́да","ans":"о","opts":["о","а"],"hint":"ПОбеда науки и космоса — буква О!"},{"id":"w28","masked":"об_ро́на","full":"оборо́на","ans":"о","opts":["о","а"],"hint":"Полногласие -ОРО-: обОрона!"},{"id":"w29","masked":"пр_ви́тельство","full":"прави́тельство","ans":"а","opts":["а","о"],"hint":"Проверим словом пра́вить!"},{"id":"w30","masked":"ст_ли́ца","full":"столи́ца","ans":"о","opts":["о","а"],"hint":"Королёв — космическая стОлица России (проверим: сто́льный)!"},{"id":"w31","masked":"пр_кра́сный","full":"прекра́сный","ans":"е","opts":["е","и"],"hint":"Приставка ПРЕ- равна слову «очень» (очень красивый)!"},{"id":"w32","masked":"г_ре́ть","full":"горе́ть","ans":"о","opts":["о","а"],"hint":"Без ударения в корне ГОР-/ГАР- пишем О: гОреть!"}];
+    const TRAPS = [{"id":"t1","category":"Ловушка -ИЯ, -ИЙ, -ИЕ","phraseMasked":"работать на ста́нц[?]","phraseSolved":"работать на ста́нц[ии]","ans":"ии","opts":["ии","ие"],"rule":"Слова на -ИЯ в Предложном падеже всегда имеют -ИИ!"},{"id":"t2","category":"Ловушка -ИЯ, -ИЙ, -ИЕ","phraseMasked":"лекция в планета́р[?]","phraseSolved":"лекция в планета́р[ии]","ans":"ии","opts":["ии","ие"],"rule":"Планетарий на -ИЙ — в П.п. пишем двойное -ИИ!"},{"id":"t3","category":"-ТСЯ или -ТЬСЯ","phraseMasked":"спутник враща́е[?]","phraseSolved":"спутник враща́е[тся]","ans":"тся","opts":["тся","ться"],"rule":"Спутник (что делаеТ?) — без Ь в вопросе пишем -ТСЯ!"},{"id":"t4","category":"-ТСЯ или -ТЬСЯ","phraseMasked":"хочу отправи[?] к звёздам","phraseSolved":"хочу отправи[ться] к звёздам","ans":"ться","opts":["ться","тся"],"rule":"Хочу (что сделаТЬ?) — в вопросе есть Ь, пишем -ТЬСЯ!"},{"id":"t5","category":"Глагол-исключение","phraseMasked":"ты ви́д[?]шь созвездие","phraseSolved":"ты ви́д[и]шь созвездие","ans":"и","opts":["и","е"],"rule":"Видеть — исключение II спряжения («мИлАЯ»), пишем И!"},{"id":"t6","category":"Глагол-исключение","phraseMasked":"механики де́рж[?]т трос","phraseSolved":"механики де́рж[а]т трос","ans":"а","opts":["а","у"],"rule":"Держать — исключение II спряжения, пишем -АТ!"},{"id":"t7","category":"I спряжение (стелить)","phraseMasked":"туман сте́л[?]тся по полю","phraseSolved":"туман сте́л[е]тся по полю","ans":"е","opts":["е","и"],"rule":"Брить и стелить относятся к I спряжению («ЦелУЮ») — пишем Е!"},{"id":"t8","category":"Спряжение глаголов","phraseMasked":"инженеры стро́[?]т модуль","phraseSolved":"инженеры стро́[я]т модуль","ans":"я","opts":["я","ю"],"rule":"Строить (на -ИТЬ, II спр., «мИлАЯ») — они строЯт!"},{"id":"t9","category":"Окончание 3-го скл.","phraseMasked":"запись в тетра́д[?]","phraseSolved":"запись в тетра́д[и]","ans":"и","opts":["и","е"],"rule":"Тетрадь — 3-е склонение (проверка: в степи́), пишем И!"},{"id":"t10","category":"Окончание 2-го скл.","phraseMasked":"старт на космодро́м[?]","phraseSolved":"старт на космодро́м[е]","ans":"е","opts":["е","и"],"rule":"Космодром — 2-е склонение (проверка: на коне́), пишем Е!"},{"id":"t11","category":"Окончание 1-го скл.","phraseMasked":"полёт на раке́т[?]","phraseSolved":"полёт на раке́т[е]","ans":"е","opts":["е","и"],"rule":"Ракета — 1-е склонение (проверка: на лисе́), пишем Е!"},{"id":"t12","category":"Суффиксы -ЕК / -ИК","phraseMasked":"крепкий замо́ч[?]к","phraseSolved":"крепкий замо́ч[е]к","ans":"е","opts":["е","и"],"rule":"Нет замочка — гласный убежал, значит суффикс -ЕК!"},{"id":"t13","category":"Окончания прилагательных","phraseMasked":"сигнал далёк[?] спутника","phraseSolved":"сигнал далёк[ого] спутника","ans":"ого","opts":["ого","ово"],"rule":"Спутника (како́го?) — произносим В, но пишем всегда -ОГО!"},{"id":"t14","category":"Местоимения с предлогом","phraseMasked":"стыковка с [?]ими","phraseSolved":"стыковка с [н]ими","ans":"н","opts":["н","—"],"rule":"После предлога к местоимению 3-го лица добавляется Н: с ними!"},{"id":"t15","category":"Глаголы 2-го лица","phraseMasked":"ты лети́ш[?] на орбиту","phraseSolved":"ты лети́ш[ь] на орбиту","ans":"ь","opts":["ь","без ь"],"rule":"В глаголах 2-го лица после шипящих ВСЕГДА пишется Ь!"},{"id":"t16","category":"Наречия","phraseMasked":"свет виден издалек[?]","phraseSolved":"свет виден издалек[а]","ans":"а","opts":["а","о"],"rule":"Приставка ИЗ- (проверка: из окна́) даёт на конце суффикс -А!"}];
+    let apiKey = localStorage.getItem("elisey_or_key") || "";
+    if (location.hash.includes("key=")) { const hk = decodeURIComponent(location.hash.split("key=")[1].split("&")[0]); if (hk.startsWith("sk-or-")) { apiKey = hk; localStorage.setItem("elisey_or_key", hk); history.replaceState(null, "", location.pathname + location.search); } }
+    let stars = Number(localStorage.getItem("elisey_stars") || 0);
+    let combo = 0, demoStep = 0, gameMode = "m", mIdx = 0, tIdx = 0;
+    let voiceMode = localStorage.getItem("elisey_vmode") || "smart:siri_natural";
+    let voiceMood = localStorage.getItem("elisey_vmood") || "cheerful";
+    let voiceSpeed = Number(localStorage.getItem("elisey_vspeed") || 1.12);
+    let manualVoiceURI = localStorage.getItem("elisey_vuri") || "";
+    let sfxEnabled = localStorage.getItem("elisey_sfx") !== "0";
+    let photoData = null, historyMsgs = [], boardState = { masked: "на орбита́льной ста́нц[?]", solved: "на орбита́льной ста́нц[ии]", rule: "Слова на -ИЯ, -ИЙ, -ИЕ в П.п. имеют -ИИ!", revealed: false };
+    const sharedAudio = new Audio(); let spkToken = 0, piperMod = null, actx = null, activeRec = null, isMicOn = false; const dlSet = new Set();
+    function playChime(t){ if(!sfxEnabled)return; try{ const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return; if(!actx)actx=new AC(); if(actx.state==="suspended")actx.resume(); const n=actx.currentTime; const notes=t==="ok"?[523.25,659.25,783.99,1046.5]:[320,240]; notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=t==="ok"?"triangle":"sine";o.frequency.setValueAtTime(f,n+i*0.06);g.gain.setValueAtTime(0.09,n+i*0.06);g.gain.exponentialRampToValueAtTime(0.001,n+i*0.06+0.22);o.connect(g);g.connect(actx.destination);o.start(n+i*0.06);o.stop(n+i*0.06+0.23);}); }catch(e){} }
+    function scoreVoice(v){ if(!v||!v.lang||!v.lang.toLowerCase().startsWith("ru"))return -999; const n=(v.name||"").toLowerCase(); let s=10; if(n.includes("siri"))s+=100; if(n.includes("natural")||n.includes("online"))s+=95; if(n.includes("svetlana")||n.includes("dariya"))s+=90; if(n.includes("premium")||n.includes("enhanced")||n.includes("расширен"))s+=85; if(n.includes("milena")||n.includes("милена")||n.includes("google")||n.includes("alena"))s+=70; if(n.includes("desktop")||(n.includes("microsoft irina")&&!n.includes("online")))s-=120; return s; }
+    function refreshVoiceList(){ if(!("speechSynthesis" in window))return []; const all=window.speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith("ru")); all.sort((a,b)=>scoreVoice(b)-scoreVoice(a)); const sel=document.getElementById("sysVoiceSel"); if(sel){ sel.innerHTML=all.length?all.map(v=>`<option value="${v.voiceURI}">${v.name} (${v.lang})${scoreVoice(v)<0?" — старый робот":""}</option>`).join(""):"<option value=''>Системный русский не найден — работает ИИ-поток</option>"; if(manualVoiceURI&&all.some(v=>v.voiceURI===manualVoiceURI))sel.value=manualVoiceURI; } return all; }
+    function cleanSpeech(t){ return String(t||"").replace(/\*\*/g,"").replace(/\[([^\]]+)\]/g,"$1").replace(/[*_`~#]/g,"").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,"").replace(/\bупр\.\s*/gi,"упражнение ").replace(/\bстр\.\s*/gi,"страница ").replace(/—/g,", ").replace(/\s+/g," ").trim(); }
+    function setSpkUI(on){ document.getElementById("stopSpkBtn").classList.toggle("hidden",!on); }
+    function stopLiveSpeech(){ spkToken++; try{sharedAudio.pause();sharedAudio.currentTime=0;}catch(e){} if("speechSynthesis" in window)window.speechSynthesis.cancel(); setSpkUI(false); }
+    async function speakLive(raw){ stopLiveSpeech(); if(voiceMode==="off")return; const txt=cleanSpeech(raw); if(!txt)return; const my=spkToken; setSpkUI(true); const chunks=txt.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[txt]; const rate=voiceMood==="cheerful"?Math.max(voiceSpeed,1.10):voiceSpeed; const pitch=voiceMood==="cheerful"?1.13:1.02; const sysVoices=refreshVoiceList(); const bestSys=sysVoices[0]||null; const manualSys=sysVoices.find(v=>v.voiceURI===manualVoiceURI)||bestSys;
+      if(voiceMode==="device:manual"&&manualSys&&"speechSynthesis" in window){ for(const c of chunks){ if(my!==spkToken)break; await new Promise(r=>{const u=new SpeechSynthesisUtterance(c.trim());u.lang="ru-RU";u.voice=manualSys;u.rate=rate;u.pitch=pitch;const st=setTimeout(r,13000);u.onend=()=>{clearTimeout(st);r();};u.onerror=()=>{clearTimeout(st);r();};window.speechSynthesis.speak(u);}); } if(my===spkToken)setSpkUI(false); return; }
+      if(voiceMode==="smart:siri_natural"&&bestSys&&scoreVoice(bestSys)>0&&"speechSynthesis" in window){ for(const c of chunks){ if(my!==spkToken)break; await new Promise(r=>{const u=new SpeechSynthesisUtterance(c.trim());u.lang="ru-RU";u.voice=bestSys;u.rate=rate;u.pitch=pitch;const st=setTimeout(r,13000);u.onend=()=>{clearTimeout(st);r();};u.onerror=()=>{clearTimeout(st);r();};window.speechSynthesis.speak(u);}); } if(my===spkToken)setSpkUI(false); return; }
+      if(voiceMode==="cloud:alice_cheerful"||(voiceMode==="smart:siri_natural"&&(!bestSys||scoreVoice(bestSys)<=0))){ let cloudOk=true; for(const c of chunks){ if(my!==spkToken)break; const ok=await new Promise(r=>{ const t=setTimeout(()=>r(false),4200); sharedAudio.onended=()=>{clearTimeout(t);r(true);}; sharedAudio.onerror=()=>{clearTimeout(t);r(false);}; sharedAudio.src="https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ru&q="+encodeURIComponent(c.trim().slice(0,180)); sharedAudio.playbackRate=Math.min(1.38,rate*1.04); const p=sharedAudio.play(); if(p&&p.catch)p.catch(()=>{clearTimeout(t);r(false);}); }); if(!ok){cloudOk=false;break;} } if(cloudOk){ if(my===spkToken)setSpkUI(false); return; } }
+      const vId=voiceMode.startsWith("piper:")?voiceMode.slice(6):"ru_RU-irina-medium"; try{ if(!piperMod){ const fn=new Function("u","return import(u)"); piperMod=await fn("https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm"); } if(piperMod&&my===spkToken){ let st=[]; try{st=await piperMod.stored();}catch(e){} if(!st.includes(vId)&&!dlSet.has(vId)){ document.getElementById("dlBar").classList.remove("hidden"); await piperMod.download(vId,p=>{if(p&&p.total){const pct=Math.round(p.loaded/p.total*100);document.getElementById("dlFill").style.width=pct+"%";document.getElementById("dlText").textContent="Загружаем живой ИИ-голос ("+pct+"%)...";}}); dlSet.add(vId); document.getElementById("dlBar").classList.add("hidden"); } let np=piperMod.predict({text:chunks[0].trim(),voiceId:vId}); for(let i=0;i<chunks.length;i++){ if(my!==spkToken)break; const b=await np; if(i+1<chunks.length)np=piperMod.predict({text:chunks[i+1].trim(),voiceId:vId}); const u=URL.createObjectURL(b); await new Promise(r=>{sharedAudio.src=u;sharedAudio.playbackRate=rate;sharedAudio.onended=()=>{URL.revokeObjectURL(u);r();};sharedAudio.onerror=()=>{URL.revokeObjectURL(u);r();};const p=sharedAudio.play();if(p&&p.catch)p.catch(()=>r());}); } if(my===spkToken)setSpkUI(false); return; } }catch(e){ document.getElementById("dlBar").classList.add("hidden"); }
+      if("speechSynthesis" in window){ for(const c of chunks){ if(my!==spkToken)break; await new Promise(r=>{const u=new SpeechSynthesisUtterance(c.trim());u.lang="ru-RU";if(bestSys)u.voice=bestSys;u.rate=rate;u.pitch=pitch;const st=setTimeout(r,13000);u.onend=()=>{clearTimeout(st);r();};u.onerror=()=>{clearTimeout(st);r();};window.speechSynthesis.speak(u);}); } } if(my===spkToken)setSpkUI(false); }
+    function toggleReveal(){ boardState.revealed=!boardState.revealed; renderBoard(); }
+    function toggleExDrawer(){ document.getElementById("exDrawer").classList.toggle("hidden"); }
+    function renderBoard(){ const w=boardState.revealed?boardState.solved:boardState.masked; document.getElementById("boardWord").innerHTML=w.replace(/\[([^\]]+)\]/g,(m,g)=>g.includes("?")?`<span class="slot-q">${g}</span>`:`<span class="slot-ok">${g}</span>`); document.getElementById("boardRule").textContent="💡 "+boardState.rule; document.getElementById("revealBtn").textContent=boardState.revealed?"🙈 Скрыть":"👀 Буква"; }
+    function addBubble(role,txt){ const a=document.getElementById("chatArea"); const row=document.createElement("div"); row.className="msg-row "+(role==="user"?"user":"bot"); const d=document.createElement("div"); d.className="bubble "+(role==="user"?"user":"bot"); if(role==="user"){ d.textContent=txt; }else{ const s=document.createElement("span"); s.textContent=txt; const b=document.createElement("button"); b.type="button"; b.className="btn-replay"; b.textContent="🔊"; b.onclick=()=>speakLive(txt); d.appendChild(s); d.appendChild(b); } row.appendChild(d); a.appendChild(row); a.scrollTop=a.scrollHeight; }
+    function updateStats(){ document.getElementById("starsVal").textContent=stars; document.getElementById("comboVal").textContent=combo; document.getElementById("comboChip").classList.toggle("hidden",combo<=0); let r="✨ Кадет"; if(stars>=60)r="🛸 Командир"; else if(stars>=35)r="🛰️ Инженер"; else if(stars>=18)r="🚀 Штурман"; else if(stars>=6)r="👨‍🚀 Пилот"; document.getElementById("rankLabel").textContent=r; localStorage.setItem("elisey_stars",String(stars)); }
+    function checkDemo(idx,raw){ const a=raw.toLowerCase().trim(); if(idx===0)return a.includes("ии")||a.includes("станции")||a==="и"; if(idx===1)return (a.includes("тся")&&!a.includes("ться"))||a.includes("без ь")||a.includes("готовится"); if(idx===2)return a==="и"||a.includes("смотрит")||a.includes("буква и"); if(idx===3)return a==="и"||a.includes("ик")||a.includes("ключик"); if(idx===4)return a.includes("2")||a.includes("втор"); if(idx===5)return a.includes("ом")||a.includes("открытом"); if(idx===6)return a.includes("нему")||a==="н"; if(idx===7)return a.includes("да")||a.includes("нужна")||a.includes(","); if(idx===8)return a.includes("ракета"); if(idx===9)return a.includes("близко")||a.includes("рядом"); if(idx===10)return a.includes("втор")||a.includes("2")||a.includes("звонит"); return a==="е"||a.includes("инженер"); }
+    async function sendUserMsg(forced){ sharedAudio.play().catch(()=>{}); const inp=document.getElementById("msgIn"); const txt=(forced!==undefined?forced:inp.value).trim(); if(!txt&&!photoData)return; inp.value=""; addBubble("user",photoData?("📷 "+(txt||"Фото тетради")):txt); if(!apiKey.trim()){ if(photoData){clearPhoto();openModal("keyModal");return;} const q=DEMO_QUEST[demoStep%DEMO_QUEST.length]; if(checkDemo(demoStep%DEMO_QUEST.length,txt)){ stars++; combo++; playChime("ok"); updateStats(); boardState.revealed=true; renderBoard(); const nx=DEMO_QUEST[(demoStep+1)%DEMO_QUEST.length]; demoStep++; const rep=q.praiseOnRight+" Следующий виток: "+nx.question.replace(/^Ух ты.*?загадка на смекалку:\s*/i,""); addBubble("assistant",rep); speakLive(rep); setTimeout(()=>{boardState={masked:nx.boardMasked,solved:nx.boardSolved,rule:nx.boardRule,revealed:false};renderBoard();},1900); }else{ combo=0; playChime("err"); updateStats(); addBubble("assistant",q.hintOnWrong); speakLive(q.hintOnWrong); } return; }
+      const btn=document.getElementById("sendBtn"); btn.disabled=true; btn.textContent="..."; const img=photoData; clearPhoto(); const models=img?["google/gemma-3-27b-it:free","qwen/qwen2.5-vl-72b-instruct:free","openrouter/free"]:["openrouter/free","google/gemma-3-27b-it:free","deepseek/deepseek-chat-v3-0324:free","meta-llama/llama-3.3-70b-instruct:free"]; const sys="Ты — весёлый, живой, остроумный голосовой репетитор (в стиле дружелюбной Алисы/Siri) по русскому языку для 10-летнего Елисея из Королёва (4 класс, учебник Канакиной). Никогда не давай готовое упражнение целиком — веди по 1 шагу весёлым наводящим вопросом с примерами про космос! Говори коротко (2-3 живых предложения без списков и эмодзи). Отвечай строго JSON: {\"reply\":\"...\",\"boardWord\":\"слово[?]\",\"boardRule\":\"правило\",\"addStar\":true/false}"; const content=img?[{type:"text",text:txt||"Проверь фото по шагам"},{type:"image_url",image_url:{url:img}}]:txt; let ans=null; for(const m of models){ try{ const r=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+apiKey.trim(),"Content-Type":"application/json"},body:JSON.stringify({model:m,messages:[{role:"system",content:sys},...historyMsgs.slice(-6),{role:"user",content}],temperature:0.65})}); const d=await r.json(); if(r.ok&&d.choices?.[0]?.message?.content){ans=d.choices[0].message.content;break;} }catch(e){} } btn.disabled=false; btn.textContent="➤"; if(!ans){addBubble("assistant","Бесплатные каналы ЦУПа заняты на пару секунд — нажми кнопку отправки ещё раз!");return;} let p=null; const jm=ans.match(/\{[\s\S]*\}/); if(jm){try{p=JSON.parse(jm[0]);}catch(e){}} const clean=p?.reply||ans; if(p?.boardWord){boardState={masked:p.boardWord,solved:p.boardWord,rule:p.boardRule||boardState.rule,revealed:!p.boardWord.includes("?")};renderBoard();} if(p?.addStar){stars++;combo++;playChime("ok");updateStats();} historyMsgs.push({role:"user",content:txt},{role:"assistant",content:clean}); addBubble("assistant",clean); speakLive(clean); }
+    function openExercise(){ const p=document.getElementById("exPart").value,pg=document.getElementById("exPage").value,ex=document.getElementById("exNum").value; if(!pg&&!ex)return; document.getElementById("exDrawer").classList.add("hidden"); sendUserMsg("Открываем учебник Канакиной 4 класс, "+p+(pg?", стр. "+pg:"")+(ex?", упр. "+ex:"")+". Помоги разобрать весело по шагам!"); }
+    function onPhotoPick(ev){ const f=ev.target.files[0]; if(!f)return; const rd=new FileReader(); rd.onload=e=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");let w=im.width,h=im.height;if(w>1024||h>1024){if(w>h){h=Math.round(h*1024/w);w=1024;}else{w=Math.round(w*1024/h);h=1024;}}c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);photoData=c.toDataURL("image/jpeg",0.82);document.getElementById("photoThumb").src=photoData;document.getElementById("photoBar").classList.remove("hidden");};im.src=e.target.result;}; rd.readAsDataURL(f); }
+    function clearPhoto(){ photoData=null; document.getElementById("camIn").value=""; document.getElementById("photoBar").classList.add("hidden"); }
+    function toggleMic(){ stopLiveSpeech(); const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){ addBubble("assistant","Для голосового ввода открой ссылку в Chrome на Android или Safari на iPad!"); return; } const b=document.getElementById("micBtn"); if(isMicOn&&activeRec){ activeRec.stop(); return; } const r=new SR(); r.lang="ru-RU"; r.interimResults=false; activeRec=r; r.onstart=()=>{ isMicOn=true; b.classList.add("listening"); b.textContent="⏹"; }; r.onresult=e=>{ const tr=e.results[0][0].transcript; if(tr){ document.getElementById("msgIn").value=tr; sendUserMsg(); } }; r.onerror=()=>{ isMicOn=false; b.classList.remove("listening"); b.textContent="🎙️"; }; r.onend=()=>{ isMicOn=false; b.classList.remove("listening"); b.textContent="🎙️"; }; try{ r.start(); }catch(e){} }
+    function setTab(t){ ["lesson","book","hacks","games"].forEach(x=>{ document.getElementById("tab-"+x).classList.toggle("hidden",x!==t); document.getElementById("nav-"+x).className="nav-btn"+(x===t?" active":""); }); if(t==="book")renderBook(1); if(t==="hacks")renderHacks(); if(t==="games")renderGame(); }
+    function renderBook(pt){ document.getElementById("bPart1").className="btn-pill"+(pt===1?" active":""); document.getElementById("bPart2").className="btn-pill"+(pt===2?" active":""); const g=document.getElementById("bookGrid"); g.innerHTML=""; CURRICULUM.filter(c=>c.part===pt).forEach(it=>{ const d=document.createElement("div"); d.className="card"; d.innerHTML=`<div><div class="card-tag">${it.sectionTitle} • ${it.pages}</div><div class="card-title">${it.title}</div><ul class="card-list">${it.subtopics.map(s=>"<li>"+s+"</li>").join("")}</ul></div>`; const b=document.createElement("button"); b.type="button"; b.className="btn-card-action"; b.textContent="🚀 Тренировать тему"; b.onclick=()=>{ setTab("lesson"); const qi=DEMO_QUEST.findIndex(q=>q.topicId===it.id); if(!apiKey.trim()&&qi>=0){ demoStep=qi; const q=DEMO_QUEST[qi]; boardState={masked:q.boardMasked,solved:q.boardSolved,rule:q.boardRule,revealed:false}; renderBoard(); addBubble("assistant",q.question); speakLive(q.question); }else{ boardState={masked:it.boardMasked,solved:it.boardSolved,rule:it.boardRule,revealed:false}; renderBoard(); sendUserMsg(it.tutorPrompt); } }; d.appendChild(b); g.appendChild(d); }); }
+    function renderHacks(){ const g=document.getElementById("hacksGrid"); g.innerHTML=""; HACKS.forEach(h=>{ const d=document.createElement("div"); d.className="card"; d.innerHTML=`<div><div class="card-tag">Часть ${h.part} • ${h.tag}</div><div class="card-title" style="color:#fde68a;">💡 ${h.title}</div><div class="formula-box">${h.formula}</div><p style="font-size:13px;color:#e2e8f0;line-height:1.45;margin:10px 0 0 0;">${h.text}</p></div>`; const b=document.createElement("button"); b.type="button"; b.className="btn-card-voice"; b.textContent="🔊 Послушать весёлым голосом"; b.onclick=()=>speakLive(h.title+". "+h.text); d.appendChild(b); g.appendChild(d); }); }
+    function setGame(m){ gameMode=m; document.getElementById("gmM").className="game-tab"+(m==="m"?" active-m":""); document.getElementById("gmT").className="game-tab"+(m==="t"?" active-t":""); renderGame(); }
+    function renderGame(){ const box=document.getElementById("gameBox"); if(gameMode==="m"){ const w=DICT[mIdx%DICT.length]; box.innerHTML=`<div class="card-tag" style="color:#6ee7b7;">☄️ Словарные слова 4 класса (${(mIdx%DICT.length)+1}/${DICT.length})</div><div id="gwDisp" class="game-word">${w.masked.replace("_","<span class=\"slot-q\">?</span>")}</div><button type="button" onclick="speakLive('Слово: ${w.full}')" class="btn-mini-toggle" style="padding:7px 14px;font-size:12.5px;">🔊 Озвучить слово</button><div id="gOpts" class="game-opts"></div><div id="gFb" class="game-fb"></div>`; const op=document.getElementById("gOpts"); w.opts.forEach(o=>{ const b=document.createElement("button"); b.type="button"; b.className="btn-game-opt"; b.textContent=o; b.onclick=()=>{ document.getElementById("gwDisp").textContent=w.full; if(o===w.ans){stars++;combo++;playChime("ok");updateStats();document.getElementById("gFb").innerHTML="<span style=\"color:#6ee7b7\">🎯 Красавчик! "+w.hint+"</span>";speakLive("Точно! "+w.hint);}else{combo=0;playChime("err");updateStats();document.getElementById("gFb").innerHTML="<span style=\"color:#fcd34d\">💡 Запомни: "+w.hint+"</span>";speakLive("Запомни секрет! "+w.hint);} setTimeout(()=>{mIdx++;renderGame();},2400); }; op.appendChild(b); }); }else{ const t=TRAPS[tIdx%TRAPS.length]; box.innerHTML=`<div class="card-tag" style="color:#f0abfc;">🚀 ${t.category} (${(tIdx%TRAPS.length)+1}/${TRAPS.length})</div><div id="gtDisp" class="game-word" style="font-size:24px;">${t.phraseMasked.replace("[?]","<span class=\"slot-q\">?</span>")}</div><div id="gtOpts" class="game-opts"></div><div id="gtFb" class="game-fb"></div>`; const op=document.getElementById("gtOpts"); t.opts.forEach(o=>{ const b=document.createElement("button"); b.type="button"; b.className="btn-game-opt"; b.style.background="linear-gradient(135deg,#e879f9,#6366f1)"; b.textContent=o; b.onclick=()=>{ document.getElementById("gtDisp").textContent=t.phraseSolved.replace(/\[|\]/g,""); if(o===t.ans){stars++;combo++;playChime("ok");updateStats();document.getElementById("gtFb").innerHTML="<span style=\"color:#6ee7b7\">🚀 Верно! "+t.rule+"</span>";speakLive("Ух ты, точно! "+t.rule);}else{combo=0;playChime("err");updateStats();document.getElementById("gtFb").innerHTML="<span style=\"color:#fcd34d\">💡 "+t.rule+"</span>";speakLive(t.rule);} setTimeout(()=>{tIdx++;renderGame();},2500); }; op.appendChild(b); }); } }
+    function openModal(id){ if(id==="voiceModal")refreshVoiceList(); document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id){ document.getElementById(id).classList.add("hidden"); }
+    function setMood(m){ voiceMood=m; localStorage.setItem("elisey_vmood",m); document.getElementById("moodCheer").className="btn-mood"+(m==="cheerful"?" active-cheer":""); document.getElementById("moodCalm").className="btn-mood"+(m==="calm"?" active-calm":""); }
+    function onVoiceCfgChange(){ voiceMode=document.getElementById("vModeSel").value; voiceSpeed=Number(document.getElementById("spdRng").value); manualVoiceURI=document.getElementById("sysVoiceSel").value||""; sfxEnabled=document.getElementById("sfxChk").checked; localStorage.setItem("elisey_vmode",voiceMode); localStorage.setItem("elisey_vspeed",String(voiceSpeed)); localStorage.setItem("elisey_vuri",manualVoiceURI); localStorage.setItem("elisey_sfx",sfxEnabled?"1":"0"); document.getElementById("spdLbl").textContent=voiceSpeed.toFixed(2)+"x"; const chips={"smart:siri_natural":"🍎 Живой","cloud:alice_cheerful":"✨ Алиса","piper:ru_RU-irina-medium":"🎙 Ирина","piper:ru_RU-dmitri-medium":"🚀 Дмитрий","device:manual":"🗣️ Голос ОС","off":"🔇 Выкл"}; document.getElementById("voiceChipText").textContent=chips[voiceMode]||"🔊 Голос"; }
+    function saveKey(){ apiKey=document.getElementById("keyIn").value.trim(); localStorage.setItem("elisey_or_key",apiKey); closeModal("keyModal"); addBubble("assistant","Ключ OpenRouter подключён! Готов разбирать любое упражнение и фото тетради весёлым голосом!"); }
+    function copyMagic(){ const k=document.getElementById("keyIn").value.trim()||apiKey; if(!k)return; navigator.clipboard.writeText(location.href.split("#")[0]+"#key="+encodeURIComponent(k)); }
+    window.addEventListener("DOMContentLoaded",()=>{ document.getElementById("vModeSel").value=voiceMode; document.getElementById("spdRng").value=voiceSpeed; document.getElementById("sfxChk").checked=sfxEnabled; document.getElementById("keyIn").value=apiKey; setMood(voiceMood); refreshVoiceList(); if("speechSynthesis" in window)window.speechSynthesis.onvoiceschanged=refreshVoiceList; onVoiceCfgChange(); updateStats(); renderBoard(); addBubble("assistant",DEMO_QUEST[0].question); });
+  </script>
+</body>
+</html>
